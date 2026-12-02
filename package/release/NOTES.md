@@ -1,4 +1,4 @@
-# Duke3D Chosen 1.1
+# Duke3D Chosen 1.3
 
 **Duke3D Chosen** is Duke Nukem 3D (the EDuke32 port) with online lobbies without port forwarding, a LAN game finder, a live game dashboard and touch controls. It runs on **Windows, Linux, macOS, Android, iPad/iPhone and in web browsers**, and all of them play together.
 
@@ -8,16 +8,20 @@ You need your own `DUKE3D.GRP`: Atomic Edition, 20th Anniversary World Tour or M
 
 | File | For |
 | --- | --- |
-| `Duke3D-Chosen-1.1-win64.zip` | Windows 10/11 (64-bit) |
-| `Duke3D-Chosen-1.1-linux-x64.zip` | Linux on PCs (x86_64), any distribution from about 2022 on, nothing to install |
-| `Duke3D-Chosen-1.1-linux-arm64.zip` | Linux on ARM (Raspberry Pi 4/5 with a 64-bit system, ARM laptops and handhelds) |
-| `Duke3D-Chosen-1.1-macos.zip` | macOS 11 or newer, Apple Silicon and Intel |
-| `Duke3D-Chosen-1.1-android.apk` | Android 5 or newer (phones, tablets, Chromebooks) |
-| `Duke3D-Chosen-1.1-ios.ipa` | iPad/iPhone with iOS 15 or newer (unsigned: sideload it with Signulous, Sideloadly or AltStore) |
-| `Duke3D-Chosen-1.1-web.zip` | the web version; every Duke3D Chosen server installs it by itself and serves it at `/play/` |
+| `Duke3D-Chosen-1.3-win64.zip` | Windows 10/11 (64-bit) |
+| `Duke3D-Chosen-1.3-linux-x64.zip` | Linux on PCs (x86_64), any distribution from about 2022 on, nothing to install |
+| `Duke3D-Chosen-1.3-linux-arm64.zip` | Linux on ARM (Raspberry Pi 4/5 with a 64-bit system, ARM laptops and handhelds) |
+| `Duke3D-Chosen-1.3-macos.zip` | macOS 11 or newer, Apple Silicon and Intel |
+| `Duke3D-Chosen-1.3-android.apk` | Android 5 or newer (phones, tablets, Chromebooks) |
+| `Duke3D-Chosen-1.3-ios.ipa` | iPad/iPhone with iOS 15 or newer (unsigned: sideload it with Signulous, Sideloadly or AltStore) |
+| `Duke3D-Chosen-1.3-web.zip` | the web version; every Duke3D Chosen server installs it by itself and serves it at `/play/` |
 
-Everybody in a network game needs **1.1**.
+Everybody in a network game needs **1.3**.
 
+
+## New in 1.3
+- **Mutators** for bot matches and hosted games (*Mutator* next to the match type): **Low Gravity**, **Vampire** (every kill heals 25, up to twice the normal health) and **One-Hit Kills**. The host's choice applies to everybody. Command line: `-bot-mutator 1-3`.
+- **Chat on the dashboard**: lines written on a game's live page show in the game; players' own chat lines no longer show twice.
 
 ## New in 1.1
 - **Match types** for bot matches (MODE): **Gun Game** (every kill: the next weapon, the boot last; a boot kill wins), **King of the Hill** (a point a second for holding the hill alone, 60 win; the bots go for it) and **Last Man Standing** (3 lives each). DukeMatch and Team DukeMatch rules underneath.

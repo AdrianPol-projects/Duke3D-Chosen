@@ -18,6 +18,9 @@ Unzip, put your `DUKE3D.GRP` next to the game and start it. Any Duke Nukem 3D wo
     * **Capture the Flag** (teams): bring the other team's key card home while yours is there; 3 captures win.
     * **Hide and Seek**: hiders look like the level's decorations and can't shoot; the seekers come after 15 seconds; whoever is found seeks.
     * **Survival** (co-op): waves of monsters, bigger every time; 3 lives each, back with every wave.
+    * **Mutators** (*Mutator* next to *Match* / *Mode*): **Low Gravity** (players, grenades, gibs and
+      monsters), **Vampire** (every kill heals 25, up to twice the normal health), **One-Hit Kills**
+      (any hit by another player kills). Command line: `-bot-mutator 1-3`.
     * A line at the top of the screen shows how the match goes. In network games the host runs the match and everybody sees it.
   * **Bots in network games**: a host's game options have *Bots* and *Bot Skill*; the host plays the bots, so LAN games, online lobbies (public or with the server key) can mix people and bots. Everybody sees them as players, the lobby list counts them, and they show on the website's live view. A player who wants into a full game takes a bot's place. Command line: `-host-bots N` with `-online-host`.
   * **HOST LAN GAME**: pick the game type (DukeMatch, co-op, ...), episode, level and monsters, and play. Others can join at any time while you play.

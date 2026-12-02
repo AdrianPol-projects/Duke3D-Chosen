@@ -735,7 +735,11 @@ void chosenFrame(void)
         {
             // a line from someone not in the game (the dashboard); players' own lines come through the game
             std::string who = msgField(msg, 1), text = msgField(msg, 2);
-            if (who != playerName() && !text.empty())
+            bool bInGame = false;
+            for (int TRAVERSE_CONNECT(p))
+                if (!Bstrcasecmp(g_player[p].user_name, who.c_str()))
+                    bInGame = true;
+            if (!bInGame && !text.empty())
             {
                 char buffer[MAXQUOTELEN];
                 Bsnprintf(buffer, sizeof(buffer), "%s%s%s", who.c_str(), who.empty() ? "" : ": ", text.c_str());
@@ -892,6 +896,12 @@ bool chosenCommandLine(const char *pzOption, const char *pzValue)
     {
         if (pzValue)
             gBotMode = clamp(atoi(pzValue), 0, kBotModeMax - 1);
+        return true;
+    }
+    if (!Bstrcasecmp(pzOption, "bot-mutator"))  // 0 none, 1 low gravity, 2 vampire, 3 one-hit kills
+    {
+        if (pzValue)
+            gBotMutator = clamp(atoi(pzValue), 0, kMutatorMax - 1);
         return true;
     }
     if (!Bstrcasecmp(pzOption, "bot-skill"))

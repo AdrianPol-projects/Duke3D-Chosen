@@ -31,6 +31,7 @@ int32_t gBotNetCount;
 int32_t gBotCount = 3;
 int32_t gBotSkill = 1;
 int32_t gBotMode = kBotModeDukeMatch;
+int32_t gBotMutator = kMutatorNone;
 
 namespace {
 
@@ -568,6 +569,8 @@ int const kHideRoundTics = 30 * 150;
 int const kSurvivalLives = 3;
 
 int nMode;                       // the match type of the running match
+int nMutator;                    // and its mutator (kMutator...)
+int nGravBase = -1;              // the level's gravity without the low gravity mutator
 bool bFromHost;                  // a network game's client: the host's match (Net_ReceiveModeState)
 int gunLevel[MAXPLAYERS];
 int lives[MAXPLAYERS];
@@ -1112,6 +1115,14 @@ void ModeLocal(int p)
     auto *ps = PlayerOf(p);
     if (!ps || ps->i < 0)
         return;
+    if (nGravBase >= 0)
+    {
+        int const nNormal = nGravBase + 80, nLow = nNormal / 3;
+        if (nMutator == kMutatorLowGravity)
+            ps->gravity = nLow;
+        else if (ps->gravity == nLow)
+            ps->gravity = nNormal;
+    }
     input_t &in = inputfifo[(g_netServer && myconnectindex == p)][p];
     if (PlayerOut(p))
         in.bits &= ~(1u << SK_OPEN);  // who is out stays down
@@ -1150,6 +1161,14 @@ void SendState(void);
 
 void ModeTick(void)
 {
+    // the low gravity mutator: grenades, gibs, monsters (every machine)
+    if (nGravBase < 0)
+        nGravBase = g_spriteGravity;
+    if (nMutator == kMutatorLowGravity)
+        g_spriteGravity = nGravBase / 3;
+    else if (g_spriteGravity == nGravBase / 3)
+        g_spriteGravity = nGravBase;
+
     // every machine: the rules for its own players
     for (int TRAVERSE_CONNECT(p))
         if (p == myconnectindex || (ModeAuthority() && (isBot[p] || g_netServer)))
@@ -1805,6 +1824,7 @@ void SendState(void)
         buf[l++] = nDecorPic[p] & 255, buf[l++] = nDecorPic[p] >> 8;
         buf[l++] = isBot[p];
     }
+    buf[l++] = nMutator;
     Net_SendModeState(buf, l);
 }
 
@@ -1836,10 +1856,16 @@ void botReceiveModeState(uint8_t const *buf, int nLength)
         nDecorPic[p] = buf[l] | (buf[l + 1] << 8), l += 2;
         isBot[p] = buf[l++];  // a client knows which players are bots (the scores, the HUD)
     }
+    nMutator = l < nLength ? clamp<int>(buf[l], 0, kMutatorMax - 1) : kMutatorNone;
     if (!bFromHost || nMode != nLoggedMode)
         LOG_F(INFO, "Match from the host: %s", botModeName(nMode));
     nLoggedMode = nMode;
     bFromHost = true;
+}
+
+int botMutatorRunning(void)
+{
+    return botModeRunning() < 0 ? kMutatorNone : nMutator;
 }
 
 int botModeRunning(void)
@@ -1992,6 +2018,12 @@ void botOnDeath(int nPlayer, int nKiller)
         return;
     bool const bByPlayer = nKiller >= 0 && nKiller < MAXPLAYERS && nKiller != nPlayer;
     char buffer[96];
+    if (nMutator == kMutatorVampire && bByPlayer)
+    {
+        auto *ks = PlayerOf(nKiller);
+        if (ks && ks->i >= 0 && sprite[ks->i].extra > 0)
+            sprite[ks->i].extra = min<int>(sprite[ks->i].extra + 25, ks->max_player_health * 2);
+    }
     if ((ModeActive(kBotModeLastMan) || ModeActive(kBotModeSurvival)) && lives[nPlayer] > 0)
     {
         lives[nPlayer]--;
@@ -2112,6 +2144,7 @@ bool botPrepareLoad(int nPlayers)
         return false;
     SetupPlayers(nPlayers - 1);
     nMode = clamp(gBotMode, 0, kBotModeMax - 1);
+    nMutator = clamp(gBotMutator, 0, kMutatorMax - 1);
     nLevelId = -1;  // learn the level again after loading
     LOG_F(INFO, "Bot match: loading a saved game with %d bots", nPlayers - 1);
     return true;
@@ -2129,6 +2162,7 @@ void botStartMatch(void)
         ud.m_marker = 1;
     }
     nMode = clamp(gBotMode, 0, kBotModeMax - 1);
+    nMutator = clamp(gBotMutator, 0, kMutatorMax - 1);
     botFixGameType(nMode);
     LOG_F(INFO, "Bot match: %d bots (%s), %s, %s, E%dL%d", nBots, botSkillName(gBotSkill), botModeName(nMode), g_gametypeNames[ud.m_coop],
           ud.m_volume_number + 1, ud.m_level_number + 1);
@@ -2141,6 +2175,15 @@ void botEndMatch(void)
     nNetBots = 0;
     bFromHost = false;
     nMode = kBotModeDukeMatch;
+    // back to normal gravity (single player runs no ModeTick to undo it)
+    if (nMutator == kMutatorLowGravity && nGravBase >= 0)
+    {
+        g_spriteGravity = nGravBase;
+        for (int TRAVERSE_CONNECT(p))
+            if (auto *ps = PlayerOf(p))
+                ps->gravity = nGravBase + 80;
+    }
+    nMutator = kMutatorNone;
     if (!bActive)
     {
         Bmemset(isBot, 0, sizeof(isBot));
@@ -2288,6 +2331,7 @@ void botNetHostStart(void)
         Bmemset(&inputfifo[0][nIndex], 0, sizeof(input_t));
     }
     nMode = clamp(gBotMode, 0, kBotModeMax - 1);
+    nMutator = clamp(gBotMutator, 0, kMutatorMax - 1);
     nLevelId = -1;
     LOG_F(INFO, "Network game: %d bots (%s), %s", nNetBots, botSkillName(gBotSkill), botModeName(nMode));
 }

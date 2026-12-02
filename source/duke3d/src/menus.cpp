@@ -1491,6 +1491,10 @@ static char const *MEOSN_NETOPTIONS_MATCH[] = { "DukeMatch", "Gun Game", "King o
 static MenuOptionSet_t MEOS_NETOPTIONS_MATCH = MAKE_MENUOPTIONSET( MEOSN_NETOPTIONS_MATCH, NULL, 0x3 );
 static MenuOption_t MEO_NETOPTIONS_MATCH = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_NETOPTIONS_MATCH, &gBotMode );
 static MenuEntry_t ME_NETOPTIONS_MATCH = MAKE_MENUENTRY( "Match", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_MATCH, Option );
+static char const *MEOSN_CHOSEN_MUTATOR[] = { "None", "Low Gravity", "Vampire", "One-Hit Kills", };
+static MenuOptionSet_t MEOS_CHOSEN_MUTATOR = MAKE_MENUOPTIONSET( MEOSN_CHOSEN_MUTATOR, NULL, 0x3 );
+static MenuOption_t MEO_NETOPTIONS_MUTATOR = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_CHOSEN_MUTATOR, &gBotMutator );
+static MenuEntry_t ME_NETOPTIONS_MUTATOR = MAKE_MENUENTRY( "Mutator", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_MUTATOR, Option );
 static MenuRangeInt32_t MEO_NETOPTIONS_BOTS = MAKE_MENURANGE( &gBotNetCount, &MF_Bluefont, 0, kBotMaxBots, 0, kBotMaxBots+1, DisplayTypeInteger );
 static MenuEntry_t ME_NETOPTIONS_BOTS = MAKE_MENUENTRY( "Bots", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_BOTS, RangeInt32 );
 static char const *MEOSN_NETOPTIONS_BOTSKILL[] = { "Easy", "Normal", "Hard", "Insane", };
@@ -1507,6 +1511,7 @@ static MenuEntry_t *MEL_NETOPTIONS[] = {
     &ME_NETOPTIONS_MARKERS,
     &ME_NETOPTIONS_MAPEXITS,
     &ME_NETOPTIONS_MATCH,
+    &ME_NETOPTIONS_MUTATOR,
     &ME_NETOPTIONS_BOTS,
     &ME_NETOPTIONS_BOTSKILL,
     &ME_NETOPTIONS_ACCEPT,
@@ -1561,6 +1566,8 @@ static char const *MEOSN_CHOSEN_BOTMODE[] = { "DukeMatch", "Gun Game", "King of 
 static MenuOptionSet_t MEOS_CHOSEN_BOTMODE = MAKE_MENUOPTIONSET( MEOSN_CHOSEN_BOTMODE, NULL, 0x3 );
 static MenuOption_t MEO_CHOSEN_BOTMODE = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_CHOSEN_BOTMODE, &gBotMode );
 static MenuEntry_t ME_CHOSEN_BOTMODE = MAKE_MENUENTRY( "Mode", &MF_Redfont, &MEF_ChosenBots, &MEO_CHOSEN_BOTMODE, Option );
+static MenuOption_t MEO_CHOSEN_MUTATOR = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_CHOSEN_MUTATOR, &gBotMutator );
+static MenuEntry_t ME_CHOSEN_MUTATOR = MAKE_MENUENTRY( "Mutator", &MF_Redfont, &MEF_ChosenBots, &MEO_CHOSEN_MUTATOR, Option );
 static MenuLink_t MEO_CHOSEN_BOTOPTIONS = { MENU_NETOPTIONS, MA_Advance, };
 static MenuEntry_t ME_CHOSEN_BOTOPTIONS = MAKE_MENUENTRY( "Game Options", &MF_Redfont, &MEF_ChosenBots, &MEO_CHOSEN_BOTOPTIONS, Link );
 static MenuEntry_t ME_CHOSEN_BOTSTART = MAKE_MENUENTRY( "Start Match", &MF_Redfont, &MEF_ChosenBots, &MEO_NULL, Link );
@@ -1569,6 +1576,7 @@ static MenuEntry_t *MEL_CHOSEN_BOTS[] = {
     &ME_CHOSEN_BOTCOUNT,
     &ME_CHOSEN_BOTSKILL,
     &ME_CHOSEN_BOTMODE,
+    &ME_CHOSEN_MUTATOR,
     &ME_CHOSEN_BOTOPTIONS,
     &ME_CHOSEN_BOTSTART,
 };
@@ -2979,6 +2987,7 @@ static void Menu_Pre(MenuID_t cm)
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_BOTS, s_chosenHostBots || g_netServer || g_netClient);
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_BOTSKILL, s_chosenHostBots || g_netServer || g_netClient);
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_MATCH, s_chosenHostBots || g_netServer || g_netClient);
+        MenuEntry_HideOnCondition(&ME_NETOPTIONS_MUTATOR, s_chosenHostBots || g_netServer || g_netClient);
         if (MEOSV_NetEpisodes[MEO_NETOPTIONS_EPISODE.currentOption] == MAXVOLUMES)
             MEL_NETOPTIONS[2] = &ME_NETOPTIONS_USERMAP;
         else

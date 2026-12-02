@@ -38,6 +38,11 @@ enum
 
 extern int32_t gBotCount;   // PLAY WITH BOTS: how many bots
 extern int32_t gBotMode;    // kBotMode...
+// mutators (bot matches and hosted games): 0 none, 1 low gravity, 2 vampire (a kill heals 25), 3 one-hit kills
+extern int32_t gBotMutator;
+enum { kMutatorNone, kMutatorLowGravity, kMutatorVampire, kMutatorOneHit, kMutatorMax };
+// the running match's mutator (A_IncurDamage: one-hit kills)
+int botMutatorRunning(void);
 extern int32_t gBotSkill;   // 0..kBotSkillMax-1
 extern int32_t gBotNetCount;  // bots in a hosted network game (LAN or online)
 

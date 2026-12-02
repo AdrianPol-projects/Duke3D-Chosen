@@ -27,6 +27,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #endif
 
 #include "colmatch.h"
+#include "dukebots.h"
 #include "duke3d.h"
 #include "input.h"
 #include "microprofile.h"
@@ -1351,6 +1352,10 @@ int A_IncurDamage(int const spriteNum)
                 }
         }
 #endif
+        // Duke3D Chosen: the one-hit kills mutator
+        if (botMutatorRunning() == kMutatorOneHit && pActor->htowner >= 0 && pActor->htowner != spriteNum
+            && sprite[pActor->htowner].picnum == APLAYER && pActor->htextra > 0)
+            pActor->htextra = max<int>(pActor->htextra, pSprite->extra + 1);
         pSprite->extra -= pActor->htextra;
 
         if (pActor->htowner >= 0 && pSprite->extra <= 0 && STANDALONE_EVAL(true, pActor->htpicnum != FREEZEBLAST))
