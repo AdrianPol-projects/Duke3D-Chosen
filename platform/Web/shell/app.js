@@ -614,6 +614,10 @@ $('play').onclick = function () {
     game.notbloodServer = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
     game.kbdClose = function () { kbdSet(false); };
     game.kbdPump = kbdPump;
-    // window.notbloodArgs: command line options, for testing
-    setTimeout(function () { game.callMain(window.notbloodArgs || []); }, 50);
+    // window.notbloodArgs: command line options, for testing; play/?join=<lobby>: straight into that
+    // online lobby (the server's page links lobbies this way)
+    var args = (window.notbloodArgs || []).slice();
+    var join = (new URLSearchParams(location.search).get('join') || '').replace(/[^A-Za-z0-9 _.\-]/g, '').slice(0, 24);
+    if (join) args.push('-online-join', join);
+    setTimeout(function () { game.callMain(args); }, 50);
 };
