@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "menus.h"
 #include "chosen.h"
 #include "dukebots.h"
+#include "dukecoop.h"
 #include "dukemods.h"
 
 #include "al_midi.h"
@@ -1495,6 +1496,10 @@ static char const *MEOSN_CHOSEN_MUTATOR[] = { "None", "Low Gravity", "Vampire", 
 static MenuOptionSet_t MEOS_CHOSEN_MUTATOR = MAKE_MENUOPTIONSET( MEOSN_CHOSEN_MUTATOR, NULL, 0x3 );
 static MenuOption_t MEO_NETOPTIONS_MUTATOR = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_CHOSEN_MUTATOR, &gBotMutator );
 static MenuEntry_t ME_NETOPTIONS_MUTATOR = MAKE_MENUENTRY( "Mutator", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_MUTATOR, Option );
+static char const *MEOSN_CHOSEN_COOPCONT[] = { "New Game", "Continue Save", };
+static MenuOptionSet_t MEOS_CHOSEN_COOPCONT = MAKE_MENUOPTIONSET( MEOSN_CHOSEN_COOPCONT, NULL, 0x3 );
+static MenuOption_t MEO_NETOPTIONS_COOPCONT = MAKE_MENUOPTION( &MF_Bluefont, &MEOS_CHOSEN_COOPCONT, &gDukeCoopContinue );
+static MenuEntry_t ME_NETOPTIONS_COOPCONT = MAKE_MENUENTRY( "Co-op", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_COOPCONT, Option );
 static MenuRangeInt32_t MEO_NETOPTIONS_BOTS = MAKE_MENURANGE( &gBotNetCount, &MF_Bluefont, 0, kBotMaxBots, 0, kBotMaxBots+1, DisplayTypeInteger );
 static MenuEntry_t ME_NETOPTIONS_BOTS = MAKE_MENUENTRY( "Bots", &MF_Redfont, &MEF_NetSetup, &MEO_NETOPTIONS_BOTS, RangeInt32 );
 static char const *MEOSN_NETOPTIONS_BOTSKILL[] = { "Easy", "Normal", "Hard", "Insane", };
@@ -1512,6 +1517,7 @@ static MenuEntry_t *MEL_NETOPTIONS[] = {
     &ME_NETOPTIONS_MAPEXITS,
     &ME_NETOPTIONS_MATCH,
     &ME_NETOPTIONS_MUTATOR,
+    &ME_NETOPTIONS_COOPCONT,
     &ME_NETOPTIONS_BOTS,
     &ME_NETOPTIONS_BOTSKILL,
     &ME_NETOPTIONS_ACCEPT,
@@ -2753,7 +2759,7 @@ static void Menu_Pre(MenuID_t cm)
     switch (cm)
     {
     case MENU_MAIN_INGAME:
-        MenuEntry_DisableOnCondition(&ME_MAIN_SAVEGAME, ud.recstat == 2 || g_netClient || g_netServer);
+        MenuEntry_DisableOnCondition(&ME_MAIN_SAVEGAME, ud.recstat == 2 || ((g_netClient || g_netServer) && !dukeCoopCanSave()));
         fallthrough__;
     case MENU_MAIN:
         if ((g_netServer || ud.multimode > 1) && ud.recstat != 2)
@@ -2988,6 +2994,9 @@ static void Menu_Pre(MenuID_t cm)
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_BOTSKILL, s_chosenHostBots || g_netServer || g_netClient);
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_MATCH, s_chosenHostBots || g_netServer || g_netClient);
         MenuEntry_HideOnCondition(&ME_NETOPTIONS_MUTATOR, s_chosenHostBots || g_netServer || g_netClient);
+        // a co-op save of this host to continue (shown for co-op game types only)
+        MenuEntry_HideOnCondition(&ME_NETOPTIONS_COOPCONT, s_chosenHostBots || g_netServer || g_netClient
+            || !(g_gametypeFlags[ud.m_coop] & GAMETYPE_COOP) || !dukeCoopSaveText());
         if (MEOSV_NetEpisodes[MEO_NETOPTIONS_EPISODE.currentOption] == MAXVOLUMES)
             MEL_NETOPTIONS[2] = &ME_NETOPTIONS_USERMAP;
         else

@@ -37,7 +37,7 @@ jobs:
   # without the GTK startup window, so nothing but the C library and its basics has to be installed.
   build-linux:
     name: Linux ${{ matrix.arch }}
-    if: github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux-test')
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'linux-test')
     strategy:
       matrix:
         include:
@@ -113,7 +113,7 @@ jobs:
 
   build-macos:
     name: macOS (Apple Silicon + Intel)
-    if: github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'macos')
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all' || inputs.only == 'macos')
     runs-on: macos-latest  # named images get retired (macos-14, then 15 sat in the queue)
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
@@ -221,7 +221,7 @@ jobs:
 
   build-ios:
     name: iPad / iPhone (unsigned IPA)
-    if: github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all')
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'AdrianPol-projects/Duke3D-Chosen' && (github.event_name != 'workflow_dispatch' || inputs.only == 'all')
     runs-on: macos-latest
     env:
       GL4ES_COMMIT: ec16bedd8819c475326f4f1a3063772c6d986e06
@@ -294,7 +294,7 @@ jobs:
     name: Publish
     needs: [build-linux, build-windows, build-macos, build-android, build-ios, build-web]
     # skipped jobs (a macOS-, Android- or web-only run) are fine, failed ones are not
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && inputs.only != 'android-test' && inputs.only != 'linux-test' && (needs.build-macos.result == 'success' || inputs.only == 'android' || inputs.only == 'web') }}
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && inputs.only != 'android-test' && inputs.only != 'linux-test' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -310,6 +310,7 @@ jobs:
           targets="linux-x64 linux-arm64 win64"
           [ "$ONLY" = all ] || targets=""
           for target in $targets; do
+            ls artifacts | grep -q -- "-$target$" || continue
             dir="pkg/$target/Duke3D"
             mkdir -p "$dir/autoload"
             cp artifacts/dukechosen-$target/* "$dir/"
@@ -319,7 +320,7 @@ jobs:
             chmod +x "$dir/dukechosen" 2>/dev/null || true
             (cd "pkg/$target" && zip -9 -r "../../Duke3D-Chosen-$version-$target.zip" Duke3D)
           done
-          if [ "$ONLY" = all ] || [ "$ONLY" = macos ]; then
+          if { [ "$ONLY" = all ] || [ "$ONLY" = macos ]; } && ls artifacts | grep -q -- "-macos$"; then
             dir=pkg/macos/Duke3D
             mkdir -p "$dir"
             (cd "$dir" && unzip -q ../../../artifacts/dukechosen-macos/Duke3D.app.zip)
@@ -329,7 +330,7 @@ jobs:
           if [ "$ONLY" = all ] || [ "$ONLY" = android ]; then
             cp artifacts/dukechosen-android/Duke3D.apk "Duke3D-Chosen-$version-android.apk"
           fi
-          if [ "$ONLY" = all ]; then
+          if [ "$ONLY" = all ] && ls artifacts | grep -q -- "-ios$"; then
             cp artifacts/dukechosen-ios/Duke3D.ipa "Duke3D-Chosen-$version-ios.ipa"
           fi
           if [ "$ONLY" = all ] || [ "$ONLY" = web ]; then
@@ -367,7 +368,7 @@ jobs:
             exit 0
           fi
           TITLE="Duke3D Chosen $VERSION (build ${{ github.run_number }})"
-          files=$(ls Duke3D-Chosen-*.zip Duke3D-Chosen-*.apk Duke3D-Chosen-*.ipa)
+          files=$(ls Duke3D-Chosen-*.zip Duke3D-Chosen-*.apk Duke3D-Chosen-*.ipa 2>/dev/null || true)
           if gh release view "$TAG" >/dev/null 2>&1; then
             # drop the zips of the previous build, their names carry the version
             for a in $(gh release view "$TAG" --json assets -q '.assets[].name'); do

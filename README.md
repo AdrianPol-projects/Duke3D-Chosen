@@ -28,6 +28,7 @@ Unzip, put your `DUKE3D.GRP` next to the game and start it. Any Duke Nukem 3D wo
   * **ONLINE**: enter your server's address and key, then **HOST A LOBBY** or **FIND LOBBIES**. No port forwarding: the game traffic goes through a relay server: the public one, duke3d.pi-mole.com (leave SERVER empty), or your own ([SERVER.md](SERVER.md)). Lobbies can have a password.
   * **LEAVE GAME**, and QUIT TO TITLE now works in network games.
 * **MODS** in the main menu: the mods in the `mods` folder (folders, .zip, .grp, .pk3), loaded at the next start.
+* **Co-op saves in network games**: the host's SAVE GAME saves everybody's gear; *Co-op: Continue Save* in the host's game options starts the level again and gives it back (by player name, also to players who join later).
 * **Saved games with bots** (co-op, bot matches) load with their bots.
 * **Live dashboard** in the browser: lobbies, players' health, armor, weapons, keys, a live level map and an event list.
 * **Network game fix:** in EDuke32's current network code the clients never got the level (`Waiting for server` forever). Fixed, so LAN and online games work.

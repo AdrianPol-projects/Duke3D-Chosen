@@ -21,6 +21,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 //-------------------------------------------------------------------------
 
 #include "duke3d.h"
+#include "dukecoop.h"
 #include "premap.h"
 #include "prlights.h"
 #include "md4.h"
@@ -960,6 +961,13 @@ int32_t G_LoadPlayerMaybeMulti(savebrief_t & sv)
 void G_SavePlayerMaybeMulti(savebrief_t & sv, bool isAutoSave)
 {
     CONFIG_WriteSetup(2);
+
+    // Duke3D Chosen: the host of a co-op network game saves everybody's gear (dukecoop.cpp)
+    if (!isAutoSave && dukeCoopCanSave())
+    {
+        dukeCoopSave();
+        return;
+    }
 
     if (g_netServer || ud.multimode > 1)
     {

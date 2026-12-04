@@ -1,4 +1,4 @@
-# Duke3D Chosen 1.3
+# Duke3D Chosen 1.4
 
 **Duke3D Chosen** is Duke Nukem 3D (the EDuke32 port) with online lobbies without port forwarding, a LAN game finder, a live game dashboard and touch controls. It runs on **Windows, Linux, macOS, Android, iPad/iPhone and in web browsers**, and all of them play together.
 
@@ -8,16 +8,20 @@ You need your own `DUKE3D.GRP`: Atomic Edition, 20th Anniversary World Tour or M
 
 | File | For |
 | --- | --- |
-| `Duke3D-Chosen-1.3-win64.zip` | Windows 10/11 (64-bit) |
-| `Duke3D-Chosen-1.3-linux-x64.zip` | Linux on PCs (x86_64), any distribution from about 2022 on, nothing to install |
-| `Duke3D-Chosen-1.3-linux-arm64.zip` | Linux on ARM (Raspberry Pi 4/5 with a 64-bit system, ARM laptops and handhelds) |
-| `Duke3D-Chosen-1.3-macos.zip` | macOS 11 or newer, Apple Silicon and Intel |
-| `Duke3D-Chosen-1.3-android.apk` | Android 5 or newer (phones, tablets, Chromebooks) |
-| `Duke3D-Chosen-1.3-ios.ipa` | iPad/iPhone with iOS 15 or newer (unsigned: sideload it with Signulous, Sideloadly or AltStore) |
-| `Duke3D-Chosen-1.3-web.zip` | the web version; every Duke3D Chosen server installs it by itself and serves it at `/play/` |
+| `Duke3D-Chosen-1.4-win64.zip` | Windows 10/11 (64-bit) |
+| `Duke3D-Chosen-1.4-linux-x64.zip` | Linux on PCs (x86_64), any distribution from about 2022 on, nothing to install |
+| `Duke3D-Chosen-1.4-linux-arm64.zip` | Linux on ARM (Raspberry Pi 4/5 with a 64-bit system, ARM laptops and handhelds) |
+| `Duke3D-Chosen-1.4-macos.zip` | macOS 11 or newer, Apple Silicon and Intel |
+| `Duke3D-Chosen-1.4-android.apk` | Android 5 or newer (phones, tablets, Chromebooks) |
+| `Duke3D-Chosen-1.4-ios.ipa` | iPad/iPhone with iOS 15 or newer (unsigned: sideload it with Signulous, Sideloadly or AltStore) |
+| `Duke3D-Chosen-1.4-web.zip` | the web version; every Duke3D Chosen server installs it by itself and serves it at `/play/` |
 
-Everybody in a network game needs **1.3**.
+Everybody in a network game needs **1.4**.
 
+
+## New in 1.4
+- **Co-op saves** in network games: the host's SAVE GAME in a co-op game saves the level and every player's weapons, ammo, inventory and health. **Co-op: Continue Save** in the host's game options starts that level again, and each player who was in the save gets the saved gear back as soon as they are in the game (also players who join later; matched by name). The level starts over: the network game can't load a running level for the players who join.
+- This version's downloads are Windows, Android and the web version (Linux, macOS and iPad builds are paused).
 
 ## New in 1.3
 - **Mutators** for bot matches and hosted games (*Mutator* next to the match type): **Low Gravity**, **Vampire** (every kill heals 25, up to twice the normal health) and **One-Hit Kills**. The host's choice applies to everybody. Command line: `-bot-mutator 1-3`.

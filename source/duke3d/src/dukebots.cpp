@@ -22,6 +22,7 @@ See the GNU General Public License for more details.
 
 #include "duke3d.h"
 #include "dukebots.h"
+#include "dukecoop.h"
 #include "cmdline.h"
 #include "savegame.h"
 
@@ -2199,6 +2200,7 @@ void botEndMatch(void)
 
 void botThinkAll(void)
 {
+    dukeCoopFrame();
     if ((!bActive && !g_netServer && !g_netClient) || numsectors <= 0 || !(g_player[myconnectindex].ps->gm & MODE_GAME))
         return;
     nTic++;

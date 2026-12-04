@@ -22,6 +22,7 @@ See the GNU General Public License for more details.
 
 #include "duke3d.h"
 #include "chosen.h"
+#include "dukecoop.h"
 #include "dukebots.h"
 #include "dukemods.h"
 #include "menus.h"
@@ -343,6 +344,8 @@ bool chosenHostGame(bool bOnline)
 
     Menu_Change(MENU_CLOSE);
     botFixGameType(gBotMode);  // the match type's game type (co-op for survival, teams for the flags)
+    if (g_gametypeFlags[ud.m_coop] & GAMETYPE_COOP)
+        dukeCoopContinue();    // Continue co-op: the save's level, the gear once the players are in
     Net_FillNewGame(&pendingnewgame, 1);
     Net_StartNewGame();
     Net_SendNewGame(1, NULL);
